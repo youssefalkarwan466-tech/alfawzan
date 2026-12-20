@@ -47,7 +47,7 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <div id="consultPage" class="page"><h2>💬 استشارة مجانية</h2>
 <div class="card"><p>اكتب رسالتك وسيرد عليك أحد مسؤولين الفوزان</p>
 <p><b>الاسم:</b> <span id="consultName"></span><br><b>رقمك:</b> <span id="consultPhone"></span></p>
-<textarea id="consultMsg" rows="5" placeholder="اكتب استفسارك هنا... مثال: عايز شقة في أكتوبر في حدود 2 مليون"></textarea>
+<textarea id="consultMsg" rows="5" placeholder="اكتب استفسارك هنا..."></textarea>
 <button class="purple" onclick="sendConsult()">إرسال الاستشارة</button></div>
 <button class="gray" onclick="show('p2')">رجوع</button></div>
 
@@ -68,11 +68,20 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <button class="green" onclick="sendOffer()">إرسال</button></div>
 <button class="gray" onclick="show('p2')">رجوع</button></div>
 
-<div id="thanks" class="page"><h2>شكراً لك ❤️</h2><p>سيتواصل معك أحد من مسؤولين الفوزان للاستثمار والتسويق العقاري</p><button onclick="show('p2')">رجوع للرئيسية</button></div>
+<div id="thanks" class="page"><h2>شكراً لك ❤️</h2><p>سيتواصل معك أحد من مسؤولين الفوزان</p><button onclick="show('p2')">رجوع للرئيسية</button></div>
 
 <div id="adminHome" class="page"><h2>لوحة المسؤول</h2><p id="adminName"></p>
-<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button></div>
+<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button><button onclick="show('changePassPage')" style="background:#d4a017;color:#0a2e6b">🔑 تغيير كلمة السر</button></div>
 <button class="gray" onclick="show('p1')">خروج</button></div>
+
+<div id="changePassPage" class="page"><h2>🔑 تغيير كلمة السر</h2>
+<div class="card"><p>المسؤول: <b id="changePassName"></b></p><p class="small">هتغير كلمة سرك انت بس، ومش هتقدر تغير بتاع أي مسؤول تاني</p>
+<input id="oldPass" type="password" placeholder="كلمة السر القديمة">
+<input id="newPass" type="password" placeholder="كلمة السر الجديدة">
+<input id="newPass2" type="password" placeholder="أكد كلمة السر الجديدة">
+<button onclick="changeMyPass()">حفظ كلمة السر الجديدة</button>
+<p id="errPass" style="color:red"></p></div>
+<button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
 <div id="adminsPage" class="page"><h2>المسؤولين</h2><div id="adminsList"></div>
 <div class="card"><h3>إضافة مسؤول جديد</h3><input id="newAName" placeholder="الاسم"><input id="newAPhone" placeholder="رقم التليفون"><input id="newAPass" placeholder="كلمة السر"><button onclick="addAdmin()">إضافة</button></div>
@@ -96,10 +105,11 @@ let DB=JSON.parse(localStorage.getItem('fawzan')||'{"props":[{"cat":"سكني","
 if(!DB.consults) DB.consults=[];
 let current={},curType='',curProp=null,curAdmin=null;
 function save(){localStorage.setItem('fawzan',JSON.stringify(DB))}
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';}}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';} if(id==='changePassPage'){changePassName.innerText=curAdmin?curAdmin.name:'';errPass.innerText='';oldPass.value='';newPass.value='';newPass2.value='';}}
 function readFile(input,cb){let f=input.files[0];if(!f){cb(null);return}let r=new FileReader();r.onload=e=>cb(e.target.result);r.readAsDataURL(f)}
 function loginClient(){let n=cName.value.trim(),ph=cPhone.value.trim();if(!n||ph.length!==11||isNaN(ph)){err1.innerText='لازم الاسم ورقم تليفون 11 رقم';return}current={name:n,phone:ph};DB.clients.push(current);save();welcome.innerText='أهلاً بك يا '+n+' في الفوزان';show('p2')}
 function loginAdmin(){let n=aName.value.trim(),ph=aPhone.value.trim(),ps=aPass.value.trim();if(!n||ph.length!==11){errA.innerText='اكتب الاسم ورقم 11 رقم';return}if(DB.admins.length===0){if(ps!=='1234'){errA.innerText='كلمة السر الأولى هي 1234';return}DB.admins.push({name:n,phone:ph,pass:ps,first:true});save();curAdmin=DB.admins[0];adminName.innerText='مرحباً '+n+' - المسؤول الأول';show('adminHome');return}let f=DB.admins.find(a=>a.phone===ph&&a.pass===ps&&a.name===n);if(!f){errA.innerText='بيانات غير صحيحة أو تم حذفك';return}curAdmin=f;adminName.innerText='مرحباً '+n;show('adminHome')}
+function changeMyPass(){let oldV=oldPass.value.trim(),nw=newPass.value.trim(),nw2=newPass2.value.trim();if(!oldV||!nw){errPass.innerText='اكمل كل البيانات';return}if(curAdmin.pass!==oldV){errPass.innerText='كلمة السر القديمة غلط';return}if(nw!==nw2){errPass.innerText='كلمة السر الجديدة مش متطابقة';return}if(nw.length<4){errPass.innerText='كلمة السر الجديدة لازم 4 حروف على الأقل';return}let idx=DB.admins.findIndex(a=>a.phone===curAdmin.phone);DB.admins[idx].pass=nw;curAdmin.pass=nw;save();alert('تم تغيير كلمة سرك بنجاح');show('adminHome')}
 function setType(t){curType=t;typeTitle.innerText=t}
 function listProps(cat){let list=DB.props.filter(p=>p.cat===cat);propsList.innerHTML='<h3>'+cat+'</h3>'+(list.length?list.map(p=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p>${p.desc}</p><button onclick="openBuy(${DB.props.indexOf(p)})">شراء هذا العقار</button></div>`).join(''):'<p>لا يوجد عقارات حالياً</p>')}
 function openBuy(idx){curProp=DB.props[idx];buyProp.innerHTML=`<div class="card prop"><img src="${curProp.img}"><h3>${curProp.title}</h3><p>${curProp.desc}</p></div>`;buyPhone.value=current.phone||'';waProp.href='https://wa.me/201501073775?text='+encodeURIComponent('عايز اشتري '+curProp.title+' - '+curProp.desc);show('p4')}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الفوزان للاستثمار والتسويق العقاري</title>
+<title>الفوزان</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#f0f3f8;text-align:center;color:#0a2e6b}
 .page{display:none;padding:15px;max-width:500px;margin:auto}.active{display:block}
@@ -18,6 +18,8 @@ button.gold{background:#d4a017;color:#0a2e6b;font-weight:bold}button.green{backg
 table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{border:1px solid #ddd;padding:8px}
 .adminIcons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.adminIcons button{padding:18px}
 .small{font-size:13px;color:#666}.wa{position:fixed;bottom:15px;left:15px;z-index:99;background:#25D366;color:#fff;width:55px;height:55px;border-radius:50%;font-size:28px;line-height:55px;text-decoration:none;box-shadow:0 4px 12px #0003}
+.searchBox{background:#fff;border-radius:15px;padding:12px;margin:12px 0;box-shadow:0 2px 8px #0001;text-align:right}
+.searchRow{display:flex;gap:8px}.searchRow input{flex:2}.searchRow select{flex:1}
 </style>
 </head>
 <body>
@@ -32,7 +34,7 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <input id="cName" placeholder="اسم العميل">
 <input id="cPhone" placeholder="رقم التليفون - 11 رقم" inputmode="numeric">
 <button onclick="loginClient()">دخول</button>
-<a href="https://wa.me/201501073775" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب - 01501073775</button></a>
+<a href="https://wa.me/201501073775" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب احتياطي - 01501073775</button></a>
 <p id="err1" style="color:red"></p></div>
 </div>
 
@@ -42,22 +44,38 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <div id="p2" class="page"><h2 id="welcome"></h2><p>اختار المعاملة</p>
 <div class="grid"><button onclick="setType('شراء');show('p3')">شراء</button><button class="orange" onclick="show('sellPage')">بيع</button></div>
 <button class="purple" onclick="show('consultPage')">💬 استشارة مجانية</button>
+<a href="https://wa.me/201501073775" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب احتياطي</button></a>
 <button class="gray" onclick="show('p1')">خروج</button></div>
 
 <div id="consultPage" class="page"><h2>💬 استشارة مجانية</h2>
 <div class="card"><p>اكتب رسالتك وسيرد عليك أحد مسؤولين الفوزان</p>
 <p><b>الاسم:</b> <span id="consultName"></span><br><b>رقمك:</b> <span id="consultPhone"></span></p>
-<textarea id="consultMsg" rows="5" placeholder="اكتب استفسارك هنا..."></textarea>
-<button class="purple" onclick="sendConsult()">إرسال الاستشارة</button></div>
+<textarea id="consultMsg" rows="5" placeholder="اكتب استفسارك هنا... مثال: عايز شقة في أكتوبر في حدود 2 مليون"></textarea>
+<button class="purple" onclick="sendConsult()">إرسال الاستشارة</button>
+</div>
 <button class="gray" onclick="show('p2')">رجوع</button></div>
 
 <div id="p3" class="page"><h2 id="typeTitle"></h2>
 <div class="grid"><button onclick="listProps('اراضي')">أراضي</button><button onclick="listProps('سكني')">سكني</button><button onclick="listProps('تجاري')">تجاري</button></div>
+<div class="searchBox">
+<h3 style="margin:0 0 5px">🔍 ابحث عن عقار</h3>
+<input id="searchInput" placeholder="ابحث بالاسم أو المنطقة... مثال: أكتوبر، زايد، شقة" oninput="doSearch()">
+<div class="searchRow">
+<select id="priceFilter" onchange="doSearch()">
+<option value="all">كل الأسعار</option>
+<option value="low">أقل من 2 مليون</option>
+<option value="mid">من 2 لـ 4 مليون</option>
+<option value="high">أكتر من 4 مليون</option>
+</select>
+<button class="gold" onclick="clearSearch()" style="flex:1">مسح البحث ✖️</button>
+</div>
+<p class="small" id="searchCount"></p>
+</div>
 <div id="propsList"></div><button class="gray" onclick="show('p2')">رجوع</button></div>
 
 <div id="p4" class="page"><div id="buyProp"></div>
 <div class="card"><h3>ضع رقم هاتفك وسيتواصل معك مسوق هذا العقار</h3><input id="buyPhone" placeholder="رقم هاتفك - 11 رقم"><button class="gold" onclick="confirmBuy()">تأكيد الشراء</button>
-<a id="waProp" href="#" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 كلم المسوق واتساب</button></a></div>
+<a id="waProp" href="#" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 كلم المسوق واتساب - 01501073775</button></a></div>
 <button class="gray" onclick="show('p3')">رجوع</button></div>
 
 <div id="sellPage" class="page"><h2>أعرض عقارك للبيع</h2>
@@ -71,17 +89,10 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <div id="thanks" class="page"><h2>شكراً لك ❤️</h2><p>سيتواصل معك أحد من مسؤولين الفوزان</p><button onclick="show('p2')">رجوع للرئيسية</button></div>
 
 <div id="adminHome" class="page"><h2>لوحة المسؤول</h2><p id="adminName"></p>
-<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button><button onclick="show('changePassPage')" style="background:#d4a017;color:#0a2e6b">🔑 تغيير كلمة السر</button></div>
+<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button><button class="red" onclick="renderManageProps();show('managePropsPage')">🗑️ إدارة العقارات</button></div>
 <button class="gray" onclick="show('p1')">خروج</button></div>
 
-<div id="changePassPage" class="page"><h2>🔑 تغيير كلمة السر</h2>
-<div class="card"><p>المسؤول: <b id="changePassName"></b></p><p class="small">هتغير كلمة سرك انت بس، ومش هتقدر تغير بتاع أي مسؤول تاني</p>
-<input id="oldPass" type="password" placeholder="كلمة السر القديمة">
-<input id="newPass" type="password" placeholder="كلمة السر الجديدة">
-<input id="newPass2" type="password" placeholder="أكد كلمة السر الجديدة">
-<button onclick="changeMyPass()">حفظ كلمة السر الجديدة</button>
-<p id="errPass" style="color:red"></p></div>
-<button class="gray" onclick="show('adminHome')">رجوع</button></div>
+<div id="managePropsPage" class="page"><h2>🗑️ إدارة العقارات</h2><p class="small">هنا تقدر تحذف أي عقار من الموقع، وهيختفي من عند العملاء على طول</p><div id="managePropsList"></div><button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
 <div id="adminsPage" class="page"><h2>المسؤولين</h2><div id="adminsList"></div>
 <div class="card"><h3>إضافة مسؤول جديد</h3><input id="newAName" placeholder="الاسم"><input id="newAPhone" placeholder="رقم التليفون"><input id="newAPass" placeholder="كلمة السر"><button onclick="addAdmin()">إضافة</button></div>
@@ -103,22 +114,35 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <script>
 let DB=JSON.parse(localStorage.getItem('fawzan')||'{"props":[{"cat":"سكني","title":"شقة 120م - حدائق أكتوبر","desc":"3 غرف - 2 حمام - تشطيب سوبر لوكس - السعر 2,500,000","img":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"},{"cat":"اراضي","title":"أرض 300م - الشيخ زايد","desc":"مميزة - على شارع رئيسي - السعر 4,000,000","img":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"},{"cat":"تجاري","title":"محل 60م - مول تجاري","desc":"في موقع حيوي - السعر 3,200,000","img":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800"}],"clients":[],"admins":[],"booked":[],"offers":[],"consults":[]}');
 if(!DB.consults) DB.consults=[];
-let current={},curType='',curProp=null,curAdmin=null;
+let current={},curType='',curCat='',curProp=null,curAdmin=null;
 function save(){localStorage.setItem('fawzan',JSON.stringify(DB))}
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';} if(id==='changePassPage'){changePassName.innerText=curAdmin?curAdmin.name:'';errPass.innerText='';oldPass.value='';newPass.value='';newPass2.value='';}}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';}}
 function readFile(input,cb){let f=input.files[0];if(!f){cb(null);return}let r=new FileReader();r.onload=e=>cb(e.target.result);r.readAsDataURL(f)}
-function loginClient(){let n=cName.value.trim(),ph=cPhone.value.trim();if(!n||ph.length!==11||isNaN(ph)){err1.innerText='لازم الاسم ورقم تليفون 11 رقم';return}current={name:n,phone:ph};DB.clients.push(current);save();welcome.innerText='أهلاً بك يا '+n+' في الفوزان';show('p2')}
+function loginClient(){let n=cName.value.trim(),ph=cPhone.value.trim();if(!n||ph.length!==11||isNaN(ph)){err1.innerText='لازم الاسم ورقم تليفون 11 رقم';return}current={name:n,phone:ph};DB.clients.push(current);save();welcome.innerText='أهلاً بك يا '+n+' في الفوزان للاستثمار والتسويق العقاري';show('p2')}
 function loginAdmin(){let n=aName.value.trim(),ph=aPhone.value.trim(),ps=aPass.value.trim();if(!n||ph.length!==11){errA.innerText='اكتب الاسم ورقم 11 رقم';return}if(DB.admins.length===0){if(ps!=='1234'){errA.innerText='كلمة السر الأولى هي 1234';return}DB.admins.push({name:n,phone:ph,pass:ps,first:true});save();curAdmin=DB.admins[0];adminName.innerText='مرحباً '+n+' - المسؤول الأول';show('adminHome');return}let f=DB.admins.find(a=>a.phone===ph&&a.pass===ps&&a.name===n);if(!f){errA.innerText='بيانات غير صحيحة أو تم حذفك';return}curAdmin=f;adminName.innerText='مرحباً '+n;show('adminHome')}
-function changeMyPass(){let oldV=oldPass.value.trim(),nw=newPass.value.trim(),nw2=newPass2.value.trim();if(!oldV||!nw){errPass.innerText='اكمل كل البيانات';return}if(curAdmin.pass!==oldV){errPass.innerText='كلمة السر القديمة غلط';return}if(nw!==nw2){errPass.innerText='كلمة السر الجديدة مش متطابقة';return}if(nw.length<4){errPass.innerText='كلمة السر الجديدة لازم 4 حروف على الأقل';return}let idx=DB.admins.findIndex(a=>a.phone===curAdmin.phone);DB.admins[idx].pass=nw;curAdmin.pass=nw;save();alert('تم تغيير كلمة سرك بنجاح');show('adminHome')}
 function setType(t){curType=t;typeTitle.innerText=t}
-function listProps(cat){let list=DB.props.filter(p=>p.cat===cat);propsList.innerHTML='<h3>'+cat+'</h3>'+(list.length?list.map(p=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p>${p.desc}</p><button onclick="openBuy(${DB.props.indexOf(p)})">شراء هذا العقار</button></div>`).join(''):'<p>لا يوجد عقارات حالياً</p>')}
+function getPriceNum(desc){let nums=(desc||'').replace(/,/g,'').match(/\d+/g);if(!nums) return 0;return parseInt(nums[nums.length-1])||0}
+function doSearch(){renderFiltered()}
+function clearSearch(){searchInput.value='';priceFilter.value='all';renderFiltered()}
+function renderFiltered(){
+let q=(searchInput.value||'').trim();
+let pf=priceFilter.value;
+let list=DB.props.filter(p=>!curCat||p.cat===curCat);
+if(q){list=list.filter(p=>(p.title+' '+p.desc).includes(q))}
+if(pf!=='all'){list=list.filter(p=>{let pr=getPriceNum(p.desc);if(pf==='low') return pr<2000000;if(pf==='mid') return pr>=2000000&&pr<=4000000;if(pf==='high') return pr>4000000;return true})}
+searchCount.innerText=list.length?('تم العثور على '+list.length+' عقار'):('لا يوجد نتائج مطابقة لـ "'+q+'"');
+propsList.innerHTML='<h3>'+(curCat||'كل العقارات')+'</h3>'+(list.length?list.map(p=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p>${p.desc}</p><button onclick="openBuy(${DB.props.indexOf(p)})">شراء هذا العقار</button><a href="https://wa.me/201501073775?text=${encodeURIComponent('عايز استفسر عن '+p.title)}" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب</button></a></div>`).join(''):'<p>لا يوجد عقارات مطابقة، جرب كلمة تانية أو امسح البحث</p>');
+}
+function listProps(cat){curCat=cat;searchInput.value='';priceFilter.value='all';renderFiltered()}
 function openBuy(idx){curProp=DB.props[idx];buyProp.innerHTML=`<div class="card prop"><img src="${curProp.img}"><h3>${curProp.title}</h3><p>${curProp.desc}</p></div>`;buyPhone.value=current.phone||'';waProp.href='https://wa.me/201501073775?text='+encodeURIComponent('عايز اشتري '+curProp.title+' - '+curProp.desc);show('p4')}
 function confirmBuy(){let ph=buyPhone.value.trim();if(ph.length!==11){alert('رقم الهاتف لازم 11 رقم');return}DB.booked.push({client:current.name,phone:ph,prop:curProp});save();alert('تم استلام طلبك، سيتواصل معك المسوق');show('p2')}
 function sendOffer(){readFile(sFile,img=>{let o={client:current.name,phone:current.phone,cat:sCat.value,title:sTitle.value,desc:sDesc.value,img:img||sImg.value||'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800'};if(!o.title||!o.desc){alert('كمل بيانات العقار');return}DB.offers.push(o);save();show('thanks')})}
-function sendConsult(){let msg=consultMsg.value.trim();if(!msg){alert('اكتب رسالتك الأول');return}DB.consults.push({name:current.name,phone:current.phone,msg:msg,date:new Date().toLocaleString('ar-EG')});save();consultMsg.value='';alert('تم إرسال استشارتك');show('p2')}
+function sendConsult(){let msg=consultMsg.value.trim();if(!msg){alert('اكتب رسالتك الأول');return}DB.consults.push({name:current.name,phone:current.phone,msg:msg,date:new Date().toLocaleString('ar-EG')});save();consultMsg.value='';alert('تم إرسال استشارتك، سيتواصل معك المسؤول');show('p2')}
 function renderConsults(){consultsList.innerHTML=DB.consults.map((c,i)=>`<div class="card"><h3>👤 ${c.name}</h3><p><b>📞 رقم الهاتف:</b> <a href="tel:${c.phone}">${c.phone}</a></p><p><b>💬 الرسالة:</b><br>${c.msg}</p><p class="small">${c.date||''}</p><a href="https://wa.me/2${c.phone}?text=${encodeURIComponent('مرحبا '+c.name+'، بخصوص استشارتك: '+c.msg)}" target="_blank" style="text-decoration:none"><button type="button" class="green">رد واتساب</button></a><button class="red" onclick="delConsult(${i})">حذف</button></div>`).join('')||'<p>لا يوجد استشارات حالياً</p>'}
 function delConsult(i){if(confirm('تحذف الاستشارة دي؟')){DB.consults.splice(i,1);save();renderConsults()}}
 function addProp(){readFile(pFile,img=>{let p={cat:pCat.value,title:pTitle.value,desc:pDesc.value,img:img||pImg.value||'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800'};if(!p.title){alert('اكتب اسم العقار');return}DB.props.push(p);save();alert('تم إضافة العقار');show('adminHome')})}
+function renderManageProps(){managePropsList.innerHTML=DB.props.map((p,i)=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p><b>التصنيف:</b> ${p.cat}</p><p>${p.desc}</p><button class="red" onclick="delProp(${i})">🗑️ حذف العقار ده</button></div>`).join('')||'<p>لا يوجد عقارات حالياً</p>'}
+function delProp(i){if(confirm('متأكد تحذف العقار ده؟ هيختفي من عند العملاء نهائياً')){DB.props.splice(i,1);save();renderManageProps();alert('تم حذف العقار')}}
 function renderAdmins(){adminsList.innerHTML=DB.admins.map((a,i)=>`<div class="card">${a.name} - ${a.phone} ${a.first?'(المسؤول الأول)':''} ${(!a.first&&curAdmin.first)?`<button class="red" onclick="delAdmin(${i})">حذف</button>`:''}</div>`).join('')||'لا يوجد'}
 function addAdmin(){if(!curAdmin.first){alert('المسؤول الأول فقط يقدر يضيف');return}DB.admins.push({name:newAName.value,phone:newAPhone.value,pass:newAPass.value,first:false});save();renderAdmins()}
 function delAdmin(i){DB.admins.splice(i,1);save();renderAdmins()}

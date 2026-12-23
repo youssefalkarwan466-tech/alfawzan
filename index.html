@@ -19,7 +19,6 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 .adminIcons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.adminIcons button{padding:18px}
 .small{font-size:13px;color:#666}.wa{position:fixed;bottom:15px;left:15px;z-index:99;background:#25D366;color:#fff;width:55px;height:55px;border-radius:50%;font-size:28px;line-height:55px;text-decoration:none;box-shadow:0 4px 12px #0003}
 .searchBox{background:#fff;border-radius:15px;padding:12px;margin:12px 0;box-shadow:0 2px 8px #0001;text-align:right}
-.searchRow{display:flex;gap:8px}.searchRow input{flex:2}.searchRow select{flex:1}
 </style>
 </head>
 <body>
@@ -57,18 +56,10 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 
 <div id="p3" class="page"><h2 id="typeTitle"></h2>
 <div class="grid"><button onclick="listProps('اراضي')">أراضي</button><button onclick="listProps('سكني')">سكني</button><button onclick="listProps('تجاري')">تجاري</button></div>
-<div class="searchBox">
-<h3 style="margin:0 0 5px">🔍 ابحث عن عقار</h3>
+
+<div id="searchBox" class="searchBox" style="display:none">
+<h3 id="searchTitle" style="margin:0 0 5px">🔍 ابحث عن عقار</h3>
 <input id="searchInput" placeholder="ابحث بالاسم أو المنطقة... مثال: أكتوبر، زايد، شقة" oninput="doSearch()">
-<div class="searchRow">
-<select id="priceFilter" onchange="doSearch()">
-<option value="all">كل الأسعار</option>
-<option value="low">أقل من 2 مليون</option>
-<option value="mid">من 2 لـ 4 مليون</option>
-<option value="high">أكتر من 4 مليون</option>
-</select>
-<button class="gold" onclick="clearSearch()" style="flex:1">مسح البحث ✖️</button>
-</div>
 <p class="small" id="searchCount"></p>
 </div>
 <div id="propsList"></div><button class="gray" onclick="show('p2')">رجوع</button></div>
@@ -121,19 +112,15 @@ function readFile(input,cb){let f=input.files[0];if(!f){cb(null);return}let r=ne
 function loginClient(){let n=cName.value.trim(),ph=cPhone.value.trim();if(!n||ph.length!==11||isNaN(ph)){err1.innerText='لازم الاسم ورقم تليفون 11 رقم';return}current={name:n,phone:ph};DB.clients.push(current);save();welcome.innerText='أهلاً بك يا '+n+' في الفوزان للاستثمار والتسويق العقاري';show('p2')}
 function loginAdmin(){let n=aName.value.trim(),ph=aPhone.value.trim(),ps=aPass.value.trim();if(!n||ph.length!==11){errA.innerText='اكتب الاسم ورقم 11 رقم';return}if(DB.admins.length===0){if(ps!=='1234'){errA.innerText='كلمة السر الأولى هي 1234';return}DB.admins.push({name:n,phone:ph,pass:ps,first:true});save();curAdmin=DB.admins[0];adminName.innerText='مرحباً '+n+' - المسؤول الأول';show('adminHome');return}let f=DB.admins.find(a=>a.phone===ph&&a.pass===ps&&a.name===n);if(!f){errA.innerText='بيانات غير صحيحة أو تم حذفك';return}curAdmin=f;adminName.innerText='مرحباً '+n;show('adminHome')}
 function setType(t){curType=t;typeTitle.innerText=t}
-function getPriceNum(desc){let nums=(desc||'').replace(/,/g,'').match(/\d+/g);if(!nums) return 0;return parseInt(nums[nums.length-1])||0}
 function doSearch(){renderFiltered()}
-function clearSearch(){searchInput.value='';priceFilter.value='all';renderFiltered()}
 function renderFiltered(){
 let q=(searchInput.value||'').trim();
-let pf=priceFilter.value;
 let list=DB.props.filter(p=>!curCat||p.cat===curCat);
 if(q){list=list.filter(p=>(p.title+' '+p.desc).includes(q))}
-if(pf!=='all'){list=list.filter(p=>{let pr=getPriceNum(p.desc);if(pf==='low') return pr<2000000;if(pf==='mid') return pr>=2000000&&pr<=4000000;if(pf==='high') return pr>4000000;return true})}
-searchCount.innerText=list.length?('تم العثور على '+list.length+' عقار'):('لا يوجد نتائج مطابقة لـ "'+q+'"');
-propsList.innerHTML='<h3>'+(curCat||'كل العقارات')+'</h3>'+(list.length?list.map(p=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p>${p.desc}</p><button onclick="openBuy(${DB.props.indexOf(p)})">شراء هذا العقار</button><a href="https://wa.me/201501073775?text=${encodeURIComponent('عايز استفسر عن '+p.title)}" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب</button></a></div>`).join(''):'<p>لا يوجد عقارات مطابقة، جرب كلمة تانية أو امسح البحث</p>');
+searchCount.innerText=list.length?('تم العثور على '+list.length+' عقار في '+curCat):('لا يوجد نتائج مطابقة لـ "'+q+'" في '+curCat);
+propsList.innerHTML='<h3>'+(curCat||'كل العقارات')+'</h3>'+(list.length?list.map(p=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p>${p.desc}</p><button onclick="openBuy(${DB.props.indexOf(p)})">شراء هذا العقار</button><a href="https://wa.me/201501073775?text=${encodeURIComponent('عايز استفسر عن '+p.title)}" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب</button></a></div>`).join(''):'<p>لا يوجد عقارات مطابقة، جرب كلمة تانية</p>');
 }
-function listProps(cat){curCat=cat;searchInput.value='';priceFilter.value='all';renderFiltered()}
+function listProps(cat){curCat=cat;searchInput.value='';document.getElementById('searchBox').style.display='block';document.getElementById('searchTitle').innerText='🔍 ابحث في '+cat;searchInput.placeholder='ابحث في '+cat+'... مثال: أكتوبر، زايد';renderFiltered();document.getElementById('searchBox').scrollIntoView({behavior:'smooth'})}
 function openBuy(idx){curProp=DB.props[idx];buyProp.innerHTML=`<div class="card prop"><img src="${curProp.img}"><h3>${curProp.title}</h3><p>${curProp.desc}</p></div>`;buyPhone.value=current.phone||'';waProp.href='https://wa.me/201501073775?text='+encodeURIComponent('عايز اشتري '+curProp.title+' - '+curProp.desc);show('p4')}
 function confirmBuy(){let ph=buyPhone.value.trim();if(ph.length!==11){alert('رقم الهاتف لازم 11 رقم');return}DB.booked.push({client:current.name,phone:ph,prop:curProp});save();alert('تم استلام طلبك، سيتواصل معك المسوق');show('p2')}
 function sendOffer(){readFile(sFile,img=>{let o={client:current.name,phone:current.phone,cat:sCat.value,title:sTitle.value,desc:sDesc.value,img:img||sImg.value||'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800'};if(!o.title||!o.desc){alert('كمل بيانات العقار');return}DB.offers.push(o);save();show('thanks')})}

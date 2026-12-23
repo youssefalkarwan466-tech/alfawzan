@@ -5,62 +5,217 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>الفوزان للاستثمار والتسويق العقاري</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f5f5f5;color:#222}
-header{background:#0b3d2e;color:#fff;padding:20px;text-align:center}
-header h1{font-size:26px;margin-bottom:5px}
-header p{color:#d4af37;font-weight:bold}
-.hero{background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200');background-size:cover;background-position:center;color:#fff;text-align:center;padding:70px 20px}
-.hero h2{font-size:30px;margin-bottom:10px}
-.hero p{font-size:17px;margin-bottom:20px}
-.btn{display:inline-block;background:#d4af37;color:#000;padding:12px 25px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:17px}
-section{padding:25px 15px;max-width:900px;margin:auto}
-.card{background:#fff;border-radius:15px;padding:20px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.card h3{color:#0b3d2e;margin-bottom:8px}
-.card p{line-height:1.7;color:#555}
-.price{color:#0b3d2e;font-weight:bold;font-size:19px;margin-top:10px}
-footer{background:#0b3d2e;color:#fff;text-align:center;padding:20px}
-.whatsapp{position:fixed;bottom:20px;left:20px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;text-decoration:none;box-shadow:0 4px 15px rgba(0,0,0,.3);z-index:99}
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{margin:0;background:#f3f1ea;color:#222}
+header{background:#0f2a1d;color:#fff;padding:14px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;color:#d4af37}
+.container{max-width:480px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#0f2a1d;color:#fff;font-size:16px;margin-top:8px;cursor:pointer}
+button.gold{background:#d4af37;color:#000}
+button.green{background:#25D366}
+button.gray{background:#eee;color:#222}
+input,select,textarea{width:100%;padding:11px;margin-top:8px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.hidden{display:none}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.icon{font-size:22px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.opt{background:#f8f8f8;border:1px solid #eee;border-radius:12px;padding:16px;text-align:center;cursor:pointer}
+.opt.active{background:#0f2a1d;color:#fff}
+.list-item{background:#f9f9f9;border-radius:10px;padding:10px;margin-top:8px}
+.admin-nav button{background:#fff;color:#222;border:1px solid #eee;text-align:right}
+.small{font-size:13px;color:#666}
 </style>
 </head>
 <body>
-
 <header>
-<h1>الفوزان</h1>
-<p>للاستثمار والتسويق العقاري</p>
+<div class="topbar"><span>💬</span><span>⚙️</span></div>
+<h1>أهلاً بك في الفوزان للاستثمار والتسويق العقاري</h1>
+<p>سجل دخول الآن</p>
 </header>
 
-<div class="hero">
-<h2>شقتك المستقبلية عندنا</h2>
-<p>أفضل العقارات في سوهاج - بدراشين - الجيزة</p>
-<a class="btn" href="https://wa.me/201501073775">تواصل واتساب</a>
+<div class="container">
+
+<!-- دخول -->
+<div id="loginScreen" class="card">
+<button class="green" onclick="go('consult')">💬 واتساب - 01501073775</button>
+<button onclick="go('adminLogin')">تسجيل دخول مسؤول</button>
+<button class="gold" onclick="go('userLogin')">دخول</button>
+<p class="small">أول مرة: أي اسم ورقم وكلمة السر 1234</p>
+<div id="userLoginForm">
+<input id="uName" placeholder="الاسم">
+<input id="uPhone" placeholder="رقمك">
+<input id="uPass" type="password" placeholder="كلمة السر">
+<button onclick="userLogin()">دخول</button>
+</div>
 </div>
 
-<section>
-<div class="card">
-<h3>شقق للبيع</h3>
-<p>شقق سكنية بمساحات مختلفة وتشطيبات مميزة، بأفضل الأسعار وأنظمة سداد مريحة.</p>
-<div class="price">اطلب التفاصيل واتساب</div>
+<!-- لوحة المستخدم -->
+<div id="homeScreen" class="card hidden">
+<div class="topbar"><b id="welcomeName">أهلاً بك</b><button style="width:auto" onclick="logout()">خروج</button></div>
+<button class="green" onclick="go('consult')">💬 استشارة مجانية</button>
+<div class="grid" style="margin-top:12px">
+<div class="opt" onclick="showProps('اراضي')">أراضي</div>
+<div class="opt" onclick="showProps('سكني')">سكني</div>
+<div class="opt" onclick="showProps('تجاري')">تجاري</div>
+</div>
+<button class="gold" onclick="go('sell')">أعرض عقارك للبيع</button>
+<button onclick="go('adminLogin')">دخول مسؤول</button>
 </div>
 
-<div class="card">
-<h3>أراضي للبيع</h3>
-<p>أراضي مميزة للاستثمار والسكن في مواقع حيوية.</p>
-<div class="price">اطلب التفاصيل واتساب</div>
+<!-- استشارة -->
+<div id="consult" class="card hidden">
+<h3>💬 استشارة مجانية</h3><p>اكتب رسالتك وسيرد عليك أحد مسؤولين الفوزان</p>
+<input id="cName" placeholder="الاسم:">
+<input id="cPhone" placeholder="رقمك:">
+<textarea id="cMsg" placeholder="اكتب رسالتك"></textarea>
+<button onclick="sendConsult()">إرسال الاستشارة</button>
+<button class="gray" onclick="backHome()">رجوع</button>
 </div>
 
-<div class="card">
-<h3>لماذا الفوزان؟</h3>
-<p>✔ ثقة ومصداقية<br>✔ أسعار مباشرة من المالك<br>✔ متابعة معاك لحد الاستلام</p>
+<!-- عقارات -->
+<div id="props" class="card hidden">
+<h3 id="propsTitle">العقارات</h3>
+<div id="propsList"></div>
+<button class="gray" onclick="backHome()">رجوع</button>
 </div>
-</section>
 
-<footer>
-<p>الفوزان للاستثمار والتسويق العقاري © 2026</p>
-<p>سوهاج - بدراشين - الجيزة</p>
-</footer>
+<!-- شراء -->
+<div id="buy" class="card hidden">
+<h3>ضع رقم هاتفك وسيتواصل معك مسوق هذا العقار</h3>
+<input id="buyPhone" placeholder="رقم هاتفك">
+<button onclick="confirmBuy()">تأكيد الشراء</button>
+<button class="green" onclick="openWA()">💬 كلم المسوق واتساب</button>
+<button class="gray" onclick="backHome()">رجوع</button>
+</div>
 
-<a class="whatsapp" href="https://wa.me/201501073775">💬</a>
+<!-- بيع -->
+<div id="sell" class="card hidden">
+<h3>أعرض عقارك للبيع</h3>
+<div class="grid"><div class="opt">اراضي</div><div class="opt">سكني</div><div class="opt">تجاري</div></div>
+<input placeholder="اسم العقار / المكان">
+<input placeholder="السعر">
+<input placeholder="رقمك">
+<label class="small">صورة العقار من موبايلك:</label>
+<input type="file">
+<button onclick="alert('تم إرسال طلبك')">إرسال</button>
+<button class="gray" onclick="backHome()">رجوع</button>
+</div>
 
+<!-- شكرا -->
+<div id="thanks" class="card hidden">
+<h3>شكراً لك ❤️</h3><p>سيتواصل معك أحد من مسؤولين الفوزان</p>
+<button onclick="backHome()">رجوع للرئيسية</button>
+</div>
+
+<!-- دخول مسؤول -->
+<div id="adminLogin" class="card hidden">
+<h3>تسجيل دخول مسؤول</h3>
+<input id="aName" placeholder="اسم المسؤول">
+<input id="aPass" type="password" placeholder="كلمة السر">
+<button onclick="adminLogin()">دخول مسؤول</button>
+<button class="gray" onclick="go('loginScreen')">رجوع</button>
+</div>
+
+<!-- لوحة مسؤول -->
+<div id="adminPanel" class="card hidden">
+<h3>لوحة المسؤول</h3>
+<div class="admin-nav">
+<button onclick="go('homeScreen')">🏠 الرئيسية</button>
+<button onclick="showAdminList('admins')">👥 المسؤولين</button>
+<button onclick="showAdminList('clients')">🧑 العملاء</button>
+<button onclick="showAdminList('booked')">✅ تم الحجز</button>
+<button onclick="showAdminList('clientProps')">🏘️ عقارات العملاء</button>
+<button onclick="showAdminList('consults')">📩 استشارات العملاء</button>
+<button onclick="go('addProp')">➕ إضافة عقار</button>
+<button onclick="go('changePass')">🔑 تغيير كلمة السر</button>
+</div>
+<div id="adminList"></div>
+<button class="gray" onclick="logout()">خروج</button>
+</div>
+
+<!-- تغيير كلمة سر -->
+<div id="changePass" class="card hidden">
+<h3>🔑 تغيير كلمة السر</h3>
+<p>المسؤول: <b id="adminNameShow"></b></p>
+<p class="small">هتغير كلمة سرك انت بس، ومش هتقدر تغير بتاع أي مسؤول تاني</p>
+<input type="password" id="newPass" placeholder="كلمة السر الجديدة">
+<button onclick="changePass()">حفظ كلمة السر الجديدة</button>
+<button class="gray" onclick="go('adminPanel')">رجوع</button>
+</div>
+
+<!-- اضافة عقار -->
+<div id="addProp" class="card hidden">
+<h3>إضافة عقار</h3>
+<div class="grid"><div class="opt">اراضي</div><div class="opt">سكني</div><div class="opt">تجاري</div></div>
+<input id="pTitle" placeholder="اسم العقار">
+<input id="pPrice" placeholder="السعر">
+<label class="small">صورة من موبايلك:</label><input type="file">
+<button onclick="addProp()">إضافة العقار</button>
+<button class="gray" onclick="go('adminPanel')">رجوع</button>
+</div>
+
+</div>
+
+<script>
+let props=JSON.parse(localStorage.getItem('props')||'[]');
+if(props.length==0){props=[
+{title:'أرض في البدرشين - 200م',price:'1,200,000 ج',type:'اراضي'},
+{title:'شقة في البدرشين - 120م',price:'1,500,000 ج',type:'سكني'},
+{title:'محل تجاري - 40م',price:'2,000,000 ج',type:'تجاري'}
+];localStorage.setItem('props',JSON.stringify(props));}
+let consults=JSON.parse(localStorage.getItem('consults')||'[]');
+let currentUser=null, currentAdmin=null, selectedProp=null;
+
+function hideAll(){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'))}
+function go(id){hideAll();document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0)}
+function backHome(){ if(currentAdmin) go('adminPanel'); else if(currentUser) go('homeScreen'); else go('loginScreen'); }
+function userLogin(){
+let n=document.getElementById('uName').value, p=document.getElementById('uPhone').value;
+if(!n||!p) return alert('اكتب الاسم والرقم');
+currentUser={name:n,phone:p};
+document.getElementById('welcomeName').innerText='أهلاً بك '+n;
+go('homeScreen');
+}
+function logout(){currentUser=null;currentAdmin=null;go('loginScreen')}
+function sendConsult(){
+let n=document.getElementById('cName').value, ph=document.getElementById('cPhone').value, m=document.getElementById('cMsg').value;
+consults.push({name:n,phone:ph,msg:m}); localStorage.setItem('consults',JSON.stringify(consults));
+go('thanks');
+}
+function showProps(type){
+go('props'); document.getElementById('propsTitle').innerText=type;
+let list=document.getElementById('propsList'); list.innerHTML='';
+props.filter(p=>p.type==type).forEach(p=>{
+list.innerHTML+=`<div class="list-item"><b>${p.title}</b><br>${p.price}<br><button onclick="selectProp('${p.title}')">اختار المعاملة - شراء</button></div>`;
+});
+if(list.innerHTML=='') list.innerHTML='<p>لا توجد عقارات حالياً في هذا القسم</p>';
+}
+function selectProp(t){selectedProp=t; go('buy')}
+function confirmBuy(){alert('تم تأكيد طلبك، سيتواصل معك المسوق'); go('thanks')}
+function openWA(){window.open('https://wa.me/201501073775','_blank')}
+function adminLogin(){
+let n=document.getElementById('aName').value, p=document.getElementById('aPass').value;
+if(!n) return alert('اكتب اسم المسؤول');
+currentAdmin=n; document.getElementById('adminNameShow').innerText=n; go('adminPanel');
+}
+function showAdminList(type){
+let el=document.getElementById('adminList'); let html='<h4>';
+if(type=='admins') html+='المسؤولين</h4><input id="newAdmin" placeholder="اسم مسؤول جديد"><button onclick="alert(\'تمت الإضافة\')">إضافة</button>';
+if(type=='clients') html+='العملاء</h4><p>'+(currentUser?currentUser.name+' - '+currentUser.phone:'لا يوجد عملاء بعد')+'</p>';
+if(type=='booked') html+='تم الحجز</h4><p>لا يوجد حجوزات بعد</p>';
+if(type=='clientProps') html+='عقارات عرضها العملاء للبيع</h4><p>لا يوجد عقارات بعد</p>';
+if(type=='consults') html+='📩 استشارات العملاء</h4>'+(consults.map(c=>`<div class="list-item">${c.name} - ${c.phone}<br>${c.msg}</div>`).join('')||'<p>لا توجد استشارات</p>');
+el.innerHTML=html;
+}
+function changePass(){alert('تم حفظ كلمة السر الجديدة للمسؤول '+currentAdmin); go('adminPanel')}
+function addProp(){
+let t=document.getElementById('pTitle').value, pr=document.getElementById('pPrice').value;
+if(!t) return alert('اكتب اسم العقار');
+props.push({title:t,price:pr,type:'سكني'}); localStorage.setItem('props',JSON.stringify(props));
+alert('تمت إضافة العقار'); go('adminPanel');
+}
+</script>
 </body>
 </html>

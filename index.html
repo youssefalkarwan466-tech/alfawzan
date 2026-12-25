@@ -34,7 +34,7 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <input id="cPhone" placeholder="رقم التليفون - 11 رقم" inputmode="numeric">
 <button onclick="loginClient()">دخول</button>
 <a href="https://wa.me/201501073775" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب احتياطي - 01501073775</button></a>
-<p id="err1" style="color:red"></p></div>
+<p id="err1" style="color:red"></p><p id="loadMsg" class="small">جاري الاتصال بقاعدة البيانات...</p></div>
 </div>
 
 <div id="adminLogin" class="page"><h2>تسجيل دخول مسؤول</h2>
@@ -59,7 +59,6 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 
 <div id="p3" class="page"><h2 id="typeTitle"></h2>
 <div class="grid"><button onclick="listProps('اراضي')">أراضي</button><button onclick="listProps('سكني')">سكني</button><button onclick="listProps('تجاري')">تجاري</button></div>
-
 <div id="searchBox" class="searchBox" style="display:none">
 <h3 id="searchTitle" style="margin:0 0 5px">🔍 ابحث عن عقار</h3>
 <input id="searchInput" placeholder="ابحث بالاسم أو المنطقة... مثال: أكتوبر، زايد، شقة" oninput="doSearch()">
@@ -113,14 +112,39 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <button class="green" onclick="addProp()">إضافة العقار</button></div>
 <button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-let DB=JSON.parse(localStorage.getItem('fawzan')||'{"props":[{"cat":"سكني","title":"شقة 120م - حدائق أكتوبر","desc":"3 غرف - 2 حمام - تشطيب سوبر لوكس - السعر 2,500,000","img":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"},{"cat":"اراضي","title":"أرض 300م - الشيخ زايد","desc":"مميزة - على شارع رئيسي - السعر 4,000,000","img":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"},{"cat":"تجاري","title":"محل 60م - مول تجاري","desc":"في موقع حيوي - السعر 3,200,000","img":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800"}],"clients":[],"admins":[],"booked":[],"offers":[],"consults":[],"news":[]}');
-if(!DB.consults) DB.consults=[];
-if(!DB.news) DB.news=[];
+const firebaseConfig = {
+  apiKey: "AIzaSyDsfC-vETISOQOuzTravYWjdIAowt5QgNQ",
+  authDomain: "alfawzan-7e377.firebaseapp.com",
+  projectId: "alfawzan-7e377",
+  storageBucket: "alfawzan-7e377.firebasestorage.app",
+  messagingSenderId: "893508863648",
+  appId: "1:893508863648:web:e0405e0966ed10ecba2bc5",
+  measurementId: "G-KD75YC4Y0T"
+};
+firebase.initializeApp(firebaseConfig);
+const fs = firebase.firestore();
+const docRef = fs.collection('fawzan').doc('main');
+
+let DB={"props":[{"cat":"سكني","title":"شقة 120م - حدائق أكتوبر","desc":"3 غرف - 2 حمام - تشطيب سوبر لوكس - السعر 2,500,000","img":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"},{"cat":"اراضي","title":"أرض 300م - الشيخ زايد","desc":"مميزة - على شارع رئيسي - السعر 4,000,000","img":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"},{"cat":"تجاري","title":"محل 60م - مول تجاري","desc":"في موقع حيوي - السعر 3,200,000","img":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800"}],"clients":[],"admins":[],"booked":[],"offers":[],"consults":[],"news":[]};
+let loaded=false;
+docRef.onSnapshot(s=>{
+  if(s.exists){ DB=s.data(); }
+  else { docRef.set(DB); }
+  if(!DB.consults) DB.consults=[];
+  if(!DB.news) DB.news=[];
+  loaded=true;
+  let m=document.getElementById('loadMsg'); if(m) m.innerText='✅ متصل بقاعدة البيانات';
+},e=>{
+  let m=document.getElementById('loadMsg'); if(m) m.innerText='❌ مشكلة في الاتصال: '+e.message;
+});
+
 let current={},curType='',curCat='',curProp=null,curAdmin=null;
-function save(){localStorage.setItem('fawzan',JSON.stringify(DB))}
+function save(){ docRef.set(DB).catch(e=>alert('مشكلة في الحفظ، الصورة ممكن تكون كبيرة: '+e.message)); }
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';}}
-function readFile(input,cb){let f=input.files[0];if(!f){cb(null);return}let r=new FileReader();r.onload=e=>cb(e.target.result);r.readAsDataURL(f)}
+function readFile(input,cb){let f=input.files[0];if(!f){cb(null);return}let r=new FileReader();r.onload=e=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let w=Math.min(img.width,800);c.width=w;c.height=img.height*w/img.width;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.7))};img.src=e.target.result};r.readAsDataURL(f)}
 function loginClient(){let n=cName.value.trim(),ph=cPhone.value.trim();if(!n||ph.length!==11||isNaN(ph)){err1.innerText='لازم الاسم ورقم تليفون 11 رقم';return}current={name:n,phone:ph};DB.clients.push(current);save();welcome.innerText='أهلاً بك يا '+n+' في الفوزان للاستثمار والتسويق العقاري';show('p2')}
 function loginAdmin(){let n=aName.value.trim(),ph=aPhone.value.trim(),ps=aPass.value.trim();if(!n||ph.length!==11){errA.innerText='اكتب الاسم ورقم 11 رقم';return}if(DB.admins.length===0){if(ps!=='1234'){errA.innerText='كلمة السر الأولى هي 1234';return}DB.admins.push({name:n,phone:ph,pass:ps,first:true});save();curAdmin=DB.admins[0];adminName.innerText='مرحباً '+n+' - المسؤول الأول';show('adminHome');return}let f=DB.admins.find(a=>a.phone===ph&&a.pass===ps&&a.name===n);if(!f){errA.innerText='بيانات غير صحيحة أو تم حذفك';return}curAdmin=f;adminName.innerText='مرحباً '+n;show('adminHome')}
 function setType(t){curType=t;typeTitle.innerText=t}

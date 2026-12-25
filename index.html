@@ -42,9 +42,12 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 
 <div id="p2" class="page"><h2 id="welcome"></h2><p>اختار المعاملة</p>
 <div class="grid"><button onclick="setType('شراء');show('p3')">شراء</button><button class="orange" onclick="show('sellPage')">بيع</button></div>
+<button class="gold" onclick="renderNews();show('newsPage')">📰 الأخبار</button>
 <button class="purple" onclick="show('consultPage')">💬 استشارة مجانية</button>
 <a href="https://wa.me/201501073775" target="_blank" style="text-decoration:none"><button type="button" class="green">💬 واتساب احتياطي</button></a>
 <button class="gray" onclick="show('p1')">خروج</button></div>
+
+<div id="newsPage" class="page"><h2>📰 أخبار الفوزان</h2><div id="newsList"></div><button class="gray" onclick="show('p2')">رجوع</button></div>
 
 <div id="consultPage" class="page"><h2>💬 استشارة مجانية</h2>
 <div class="card"><p>اكتب رسالتك وسيرد عليك أحد مسؤولين الفوزان</p>
@@ -80,8 +83,16 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <div id="thanks" class="page"><h2>شكراً لك ❤️</h2><p>سيتواصل معك أحد من مسؤولين الفوزان</p><button onclick="show('p2')">رجوع للرئيسية</button></div>
 
 <div id="adminHome" class="page"><h2>لوحة المسؤول</h2><p id="adminName"></p>
-<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button><button class="red" onclick="renderManageProps();show('managePropsPage')">🗑️ إدارة العقارات</button></div>
+<div class="adminIcons"><button onclick="show('p2')">🏠 الرئيسية</button><button onclick="renderAdmins();show('adminsPage')">👥 المسؤولين</button><button onclick="renderClients();show('clientsPage')">🧑 العملاء</button><button onclick="renderBooked();show('bookedPage')">✅ تم الحجز</button><button onclick="renderOffers();show('offersPage')">🏘️ عقارات العملاء</button><button onclick="renderConsults();show('consultsPage')">📩 استشارات العملاء</button><button onclick="show('addPropPage')">➕ إضافة عقار</button><button class="red" onclick="renderManageProps();show('managePropsPage')">🗑️ إدارة العقارات</button><button class="gold" onclick="renderManageNews();show('addNewsPage')">📰 إضافة خبر</button></div>
 <button class="gray" onclick="show('p1')">خروج</button></div>
+
+<div id="addNewsPage" class="page"><h2>📰 إضافة خبر</h2><div class="card">
+<input id="nTitle" placeholder="عنوان الخبر"><textarea id="nDesc" rows="5" placeholder="نص الخبر"></textarea>
+<p>صورة الخبر من موبايلك:</p><input type="file" id="nFile" accept="image/*">
+<input id="nImg" placeholder="أو الصق رابط صورة">
+<button class="green" onclick="addNews()">نشر الخبر</button></div>
+<h3>الأخبار المنشورة</h3><div id="manageNewsList"></div>
+<button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
 <div id="managePropsPage" class="page"><h2>🗑️ إدارة العقارات</h2><p class="small">هنا تقدر تحذف أي عقار من الموقع، وهيختفي من عند العملاء على طول</p><div id="managePropsList"></div><button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
@@ -103,8 +114,9 @@ table{width:100%;background:#fff;border-collapse:collapse;font-size:14px}td,th{b
 <button class="gray" onclick="show('adminHome')">رجوع</button></div>
 
 <script>
-let DB=JSON.parse(localStorage.getItem('fawzan')||'{"props":[{"cat":"سكني","title":"شقة 120م - حدائق أكتوبر","desc":"3 غرف - 2 حمام - تشطيب سوبر لوكس - السعر 2,500,000","img":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"},{"cat":"اراضي","title":"أرض 300م - الشيخ زايد","desc":"مميزة - على شارع رئيسي - السعر 4,000,000","img":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"},{"cat":"تجاري","title":"محل 60م - مول تجاري","desc":"في موقع حيوي - السعر 3,200,000","img":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800"}],"clients":[],"admins":[],"booked":[],"offers":[],"consults":[]}');
+let DB=JSON.parse(localStorage.getItem('fawzan')||'{"props":[{"cat":"سكني","title":"شقة 120م - حدائق أكتوبر","desc":"3 غرف - 2 حمام - تشطيب سوبر لوكس - السعر 2,500,000","img":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"},{"cat":"اراضي","title":"أرض 300م - الشيخ زايد","desc":"مميزة - على شارع رئيسي - السعر 4,000,000","img":"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"},{"cat":"تجاري","title":"محل 60م - مول تجاري","desc":"في موقع حيوي - السعر 3,200,000","img":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800"}],"clients":[],"admins":[],"booked":[],"offers":[],"consults":[],"news":[]}');
 if(!DB.consults) DB.consults=[];
+if(!DB.news) DB.news=[];
 let current={},curType='',curCat='',curProp=null,curAdmin=null;
 function save(){localStorage.setItem('fawzan',JSON.stringify(DB))}
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0); if(id==='consultPage'){consultName.innerText=current.name||'';consultPhone.innerText=current.phone||'';}}
@@ -128,6 +140,10 @@ function sendConsult(){let msg=consultMsg.value.trim();if(!msg){alert('اكتب 
 function renderConsults(){consultsList.innerHTML=DB.consults.map((c,i)=>`<div class="card"><h3>👤 ${c.name}</h3><p><b>📞 رقم الهاتف:</b> <a href="tel:${c.phone}">${c.phone}</a></p><p><b>💬 الرسالة:</b><br>${c.msg}</p><p class="small">${c.date||''}</p><a href="https://wa.me/2${c.phone}?text=${encodeURIComponent('مرحبا '+c.name+'، بخصوص استشارتك: '+c.msg)}" target="_blank" style="text-decoration:none"><button type="button" class="green">رد واتساب</button></a><button class="red" onclick="delConsult(${i})">حذف</button></div>`).join('')||'<p>لا يوجد استشارات حالياً</p>'}
 function delConsult(i){if(confirm('تحذف الاستشارة دي؟')){DB.consults.splice(i,1);save();renderConsults()}}
 function addProp(){readFile(pFile,img=>{let p={cat:pCat.value,title:pTitle.value,desc:pDesc.value,img:img||pImg.value||'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800'};if(!p.title){alert('اكتب اسم العقار');return}DB.props.push(p);save();alert('تم إضافة العقار');show('adminHome')})}
+function renderNews(){newsList.innerHTML=DB.news.slice().reverse().map(n=>`<div class="card prop">${n.img?`<img src="${n.img}">`:''}<h3>📰 ${n.title}</h3><p>${n.desc}</p><p class="small">${n.date||''}</p></div>`).join('')||'<p>لا يوجد أخبار حالياً</p>'}
+function addNews(){readFile(nFile,img=>{let n={title:nTitle.value.trim(),desc:nDesc.value.trim(),img:img||nImg.value.trim(),date:new Date().toLocaleString('ar-EG')};if(!n.title||!n.desc){alert('اكتب عنوان الخبر ونص الخبر');return}DB.news.push(n);save();nTitle.value='';nDesc.value='';nImg.value='';nFile.value='';renderManageNews();alert('تم نشر الخبر')})}
+function renderManageNews(){manageNewsList.innerHTML=DB.news.map((n,i)=>`<div class="card prop">${n.img?`<img src="${n.img}">`:''}<h3>${n.title}</h3><p>${n.desc}</p><p class="small">${n.date||''}</p><button class="red" onclick="delNews(${i})">🗑️ حذف الخبر</button></div>`).join('')||'<p>لا يوجد أخبار منشورة</p>'}
+function delNews(i){if(confirm('متأكد تحذف الخبر ده؟')){DB.news.splice(i,1);save();renderManageNews()}}
 function renderManageProps(){managePropsList.innerHTML=DB.props.map((p,i)=>`<div class="card prop"><img src="${p.img}"><h3>${p.title}</h3><p><b>التصنيف:</b> ${p.cat}</p><p>${p.desc}</p><button class="red" onclick="delProp(${i})">🗑️ حذف العقار ده</button></div>`).join('')||'<p>لا يوجد عقارات حالياً</p>'}
 function delProp(i){if(confirm('متأكد تحذف العقار ده؟ هيختفي من عند العملاء نهائياً')){DB.props.splice(i,1);save();renderManageProps();alert('تم حذف العقار')}}
 function renderAdmins(){adminsList.innerHTML=DB.admins.map((a,i)=>`<div class="card">${a.name} - ${a.phone} ${a.first?'(المسؤول الأول)':''} ${(!a.first&&curAdmin.first)?`<button class="red" onclick="delAdmin(${i})">حذف</button>`:''}</div>`).join('')||'لا يوجد'}
